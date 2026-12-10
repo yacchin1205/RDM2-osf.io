@@ -204,11 +204,7 @@
                   <div id="mEditor" class="mFrame wiki-editor-dynamic" style="${'' if version_settings['view'] == 'preview' else 'display: none'}"></div>
 
                   <div id="wikiViewRender">
-                      % if wiki_markdown:
-                          <div id="mView" class="mFrame wiki-editor-dynamic"></div>
-                      % else:
-                          <p class="text-muted"><em>${_("Add important information, links, or images here to describe your project.")}</em></p>
-                      % endif
+                      <div id="mView" class="mFrame wiki-editor-dynamic"></div>
                   </div>
                 </div>
                   <div id="mEditorFooter" class="panel-footer" style="display: none">
