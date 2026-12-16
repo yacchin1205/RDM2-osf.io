@@ -40,3 +40,9 @@ accounts:
 teardown:
   - name: Stop RDM
     run: docker compose down -v
+  # The containers write into the mounted code as root; hand it back so that
+  # the Runner can remove it.
+  - name: Return the code's files to the Runner's user
+    run: >-
+      docker run --rm --entrypoint chown -v "$AI_WORKSPACE_CODE:/code"
+      niicloudoperation/rdm-osf.io:latest -R "$(id -u):$(id -g)" /code
