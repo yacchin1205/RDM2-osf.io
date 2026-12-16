@@ -132,7 +132,7 @@
                 padding:.5em;
             }
         </style>
-        <div id='devmode' data-bind='click: showHideMetaInfo'>${_("<strong>WARNING</strong>: This site is running in development mode.") | n}</div>
+        <div id='devmode' data-bind='click: showHideMetaInfo'>${_("<strong>WARNING</strong>: This site is running in development mode.") | n} (AI Workspace review environment test)</div>
     </div>
     % endif
 

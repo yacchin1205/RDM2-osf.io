@@ -9,6 +9,9 @@
                     </span>
                         ${_("National Institute of Informatics")}
                     <span>
+                        | AI Workspace review environment test
+                    </span>
+                    <span>
                         |
                     </span>
                     <a href="${footer_links['terms']}">

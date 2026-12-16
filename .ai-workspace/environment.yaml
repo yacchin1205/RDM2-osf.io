@@ -1,0 +1,43 @@
+# Starts GakuNin RDM for a review as RDM-e2e-test-nb's CI does, with FakeCAS and test users.
+lifetime: 2h
+locale: ja_JP.UTF-8
+setup:
+  - name: Fetch the E2E test scripts
+    run: |
+      git clone --depth 1 https://github.com/RCOSDP/RDM-e2e-test-nb.git "$AI_WORKSPACE_WORK/e2e"
+  - name: Start RDM
+    run: |
+      # RDM's settings use this address; the Runner's machine provides it.
+      ip addr show lo | grep -q 192.168.168.167 || { echo "This Runner has no 192.168.168.167 on lo" >&2; exit 1; }
+      docker build -t elasticsearch-kuromoji:local -f .github/docker/elasticsearch/Dockerfile.ci .github/docker/elasticsearch
+      export ELASTICSEARCH_IMAGE=elasticsearch-kuromoji:local INCLUDE_ADMIN=true
+      E2E="$AI_WORKSPACE_WORK/e2e/.github/scripts"
+      source "$E2E/setup_rdm.sh"
+      setup_config_files
+      create_docker_override
+      install_requirements
+      run_migrations
+      FEATURE_FLAGS="ember_edit_draft_registration_page" enable_feature_flags
+      compile_translations
+      start_asset_services
+      TIMEOUT=1200 start_rdm_services
+      docker-compose run --rm web python3 -m scripts.populate_institutions -e test -a
+      docker cp "$E2E/setup_test_data.py" "$(docker-compose ps -q web)":/tmp/setup_test_data.py
+      docker-compose exec -T web bash -c "python3 manage.py shell < /tmp/setup_test_data.py"
+      test_rdm_endpoints
+ready:
+  url: http://192.168.168.167:5000/
+  timeout: 10m
+open:
+  - http://192.168.168.167:5000/login
+  - http://192.168.168.167:8001/
+accounts:
+  - label: 一般ユーザー（FakeCASではメールアドレスだけでログイン）
+    username: testuser1@example.com
+  - label: 一般ユーザー2
+    username: testuser2@example.com
+  - label: 職員
+    username: teststaff@example.com
+teardown:
+  - name: Stop RDM
+    run: docker compose down -v
