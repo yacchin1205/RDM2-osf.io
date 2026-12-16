@@ -7,7 +7,8 @@ setup:
       git clone --depth 1 https://github.com/RCOSDP/RDM-e2e-test-nb.git "$AI_WORKSPACE_WORK/e2e"
   - name: Start RDM
     run: |
-      ip addr show lo | grep -q 192.168.168.167 || sudo ip addr add 192.168.168.167/32 dev lo
+      # RDM's settings use this address; the Runner's machine provides it.
+      ip addr show lo | grep -q 192.168.168.167 || { echo "This Runner has no 192.168.168.167 on lo" >&2; exit 1; }
       docker build -t elasticsearch-kuromoji:local -f .github/docker/elasticsearch/Dockerfile.ci .github/docker/elasticsearch
       export ELASTICSEARCH_IMAGE=elasticsearch-kuromoji:local INCLUDE_ADMIN=true
       E2E="$AI_WORKSPACE_WORK/e2e/.github/scripts"
@@ -40,9 +41,3 @@ accounts:
 teardown:
   - name: Stop RDM
     run: docker compose down -v
-  # The containers write into the mounted code as root; hand it back so that
-  # the Runner can remove it.
-  - name: Return the code's files to the Runner's user
-    run: >-
-      docker run --rm --entrypoint chown -v "$AI_WORKSPACE_CODE:/code"
-      niicloudoperation/rdm-osf.io:latest -R "$(id -u):$(id -g)" /code
