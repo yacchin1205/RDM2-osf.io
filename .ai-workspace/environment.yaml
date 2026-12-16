@@ -1,5 +1,6 @@
 # Starts GakuNin RDM for a review as RDM-e2e-test-nb's CI does, with FakeCAS and test users.
 lifetime: 2h
+locale: ja_JP.UTF-8
 setup:
   - name: Fetch the E2E test scripts
     run: |
